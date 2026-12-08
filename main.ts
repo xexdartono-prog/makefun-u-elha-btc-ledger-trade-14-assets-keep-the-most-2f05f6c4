@@ -9,15 +9,15 @@ const ASSETS = ["ETH", "SOL", "RAY"] as const;
 type Asset = (typeof ASSETS)[number];
 
 // --- Tunable strategy parameters -------------------------------------------
-const FAST_SPAN = 8; // ~2h of 15-minute candles
-const SLOW_SPAN = 32; // ~8h of 15-minute candles
+const FAST_SPAN = 12; // ~3h of 15-minute candles
+const SLOW_SPAN = 48; // ~12h of 15-minute candles
 const ENTRY_GAP = 0.0015; // fast must sit 0.15% above slow to enter
 const BUY_PCT = 40; // percent of total holdings per entry
 const SMALL_BUY_PCT = 20; // fallback when cash is short
-const WARMUP_STEPS = 32; // steps before the slow EMA is trusted
-const EXIT_COOLDOWN_STEPS = 6; // steps to wait after an exit before re-entry
-const TRAIL_GIVEBACK = 0.025; // sell after a 2.5% fall from the peak since entry
-const HARD_STOP = 0.04; // sell after a 4% fall from the fill price
+const WARMUP_STEPS = 16; // steps before the EMAs are trusted
+const EXIT_COOLDOWN_STEPS = 12; // steps to wait after an exit before re-entry
+const TRAIL_GIVEBACK = 0.10; // sell after a 10% fall from the peak since entry
+const HARD_STOP = 0.10; // sell after a 10% fall from the fill price
 const LAST_BUY_STEP = 280; // stop opening new positions near the end
 const STEP_MS = 900000;
 
@@ -162,7 +162,7 @@ function decide(line: {
 
   // 3. Exits first: trend break, trailing give-back, or hard stop.
   if (holding) {
-    const trendBroken = gap < 0;
+    const trendBroken = gap < -0.01; // fast 1% below slow: trend has reversed
     const gaveBack =
       s.peakPrice > 0n &&
       Number(close) < Number(s.peakPrice) * (1 - TRAIL_GIVEBACK);

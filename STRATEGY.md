@@ -10,17 +10,23 @@ deep give-backs matters as much as catching upside.
 
 ## Signals (per asset, on log closes in pBTC)
 
-- Fast EMA, span 8 steps (~2 hours); slow EMA, span 32 steps (~8 hours).
+- Fast EMA, span 12 steps (~3 hours); slow EMA, span 48 steps (~12 hours).
   Both are seeded with the first close seen.
 - **Enter** when the fast EMA sits more than 0.15% above the slow EMA,
-  after a 32-step warm-up, at least 6 steps after the last exit in that
+  after a 16-step warm-up, at least 12 steps after the last exit in that
   asset, and before step 280. Buy 40% of total holdings (20% if cash is
   short for a 40% buy).
 - **Exit** (sell 100%) when any of these holds:
-  - the fast EMA crosses back below the slow EMA (trend broken);
-  - the close falls 2.5% below the highest close since entry (trailing
-    give-back);
-  - the close falls 4% below the fill price (hard stop).
+  - the fast EMA falls more than 1% below the slow EMA (trend reversed —
+    the gap needs to be wide so ordinary noise never exits a position);
+  - the close falls 10% below the highest close since entry (trailing
+    give-back, catastrophic protection only);
+  - the close falls 10% below the fill price (hard stop, same).
+
+  The exits are deliberately slow: with 15-minute steps moving ~0.3–0.5%,
+  a tight trailing stop only churns the position through pullbacks, pays
+  the 0.3% fee each way, and locks in the drawdown the score already
+  counts. A genuine trend reversal still exits through the EMA gap.
 
 ## Position sizing and the ledger
 
